@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080e">
+  <meta name="description" content="Un viaggio in 3D tra gli otto pianeti del Sistema solare. Esplora la superficie dei pianeti, segui le loro orbite e confronta le loro dimensioni.">
+  <title>Orbita — Atlante del Sistema solare</title>
+  <link rel="icon" href="symbol.svg">
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/stars.jpg" as="image">
+  <link rel="preload" href="img/view5.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="score.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="voyage.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3.5 12h16.7m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="burger" viewBox="0 0 24 24"><path d="M2 8.5h20m-20 7h20"/></symbol>
+    <symbol id="turn" viewBox="0 0 28 24"><path d="M18 7c5 1 8 3 8 5.3 0 3.2-5.3 5.8-12 5.8S2 15.5 2 12.3c0-3.1 5.4-5.7 12.1-5.7M10.9 3l3.6 3.6-3.6 3.5"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.25"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8L7 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+    <symbol id="mix" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  </svg>
+
+  <div class="space" aria-hidden="true">
+    <div class="galaxy"></div><canvas id="stars"></canvas><div id="nebula"></div><canvas id="dust"></canvas><div class="vignette"></div>
+  </div>
+  <header>
+    <a class="wordmark" href="#saturno" aria-label="Orbita, pagina iniziale"><img width="44" height="41" src="symbol.svg" alt="">ORBITA</a>
+    <nav id="nav" aria-label="Pagine principali">
+      <a href="#esplora" data-route="explore" aria-current="page">Esplora</a>
+      <a href="#mappa" data-route="map">Mappa orbitale</a>
+      <a href="#confronta" data-route="compare">Confronta</a>
+      <button class="about-open mobile-only">Il progetto</button>
+    </nav>
+    <div class="tools">
+      <div class="audio-tools">
+      <button id="audio" aria-label="Attiva o disattiva l’audio" aria-pressed="false" title="Attiva l’audio">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Audio <span id="audio-status">off</span></span>
+      </button>
+      <button id="mixer-button" class="tool" aria-label="Regola i suoni" aria-haspopup="true" aria-expanded="false" aria-controls="mixer" title="Regola i suoni"><svg><use href="#mix"/></svg></button>
+      <section id="mixer" aria-label="Impostazioni audio" hidden>
+        <div class="mix-head"><span>Suoni delle missioni</span><button aria-label="Chiudi impostazioni audio" id="mix-close" class="tool"><svg><use href="#cross"/></svg></button></div>
+        <p id="music-title"></p><p id="mission"></p><a id="source" target="_blank" rel="noopener">Fonte e registrazione <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="visualizer" aria-hidden="true"></div>
+        <label>Volume <output id="volume-output" for="music">65%</output><input type="range" min="0" max="100" step="1" value="65" style="--level:65%" id="music"></label>
+
+        <button id="preview-sound"><svg><use href="#play"/></svg>Dall’inizio</button>
+      </section>
+      </div>
+      <button class="tool" id="screen" title="Schermo intero" aria-label="Schermo intero"><svg><use href="#expand"/></svg></button>
+      <button id="leave-tour" aria-label="Esci dal tour" hidden><span>Esci</span><svg><use href="#cross"/></svg></button>
+      <button class="tool mobile-only" aria-controls="nav" aria-expanded="false" aria-label="Apri menu" id="menu"><svg><use href="#burger"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="explore" class="page" aria-label="Esplora i pianeti">
+      <div id="stage">
+        <div id="sunrise" aria-hidden="true"><i></i></div>
+        <div id="moons" aria-hidden="true"></div>
+        <div id="planet" class="saturn" aria-hidden="true">
+          <img src="img/view5.webp" alt="" id="poster" fetchpriority="high" draggable="false">
+          <canvas id="scene"></canvas>
+        </div>
+        <div id="grab" tabindex="0" role="group" aria-label="Modello 3D di Saturno. Trascina o usa i tasti W A S D per ruotare. Premi Invio per ripristinare la vista."></div>
+        <button id="reset-camera" aria-label="Ripristina vista" title="Ripristina vista"><svg><use href="#turn"/></svg><span>Ripristina vista</span></button>
+        <div class="hint"><svg><use href="#turn"/></svg><span>Trascina per ruotare</span></div>
+      </div>
+      <div class="content" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow"><span id="number">06</span><i></i><span id="family">Gigante gassoso</span></div>
+        <h1 id="name">Saturno</h1>
+        <p id="description">Il sesto pianeta dal Sole, celebre per il suo spettacolare sistema di anelli di ghiaccio e roccia.</p>
+        <div class="actions">
+          <button id="details" class="primary">Scopri di più <svg><use href="#arrow"/></svg></button>
+          <button id="tour" title="Avvia il tour 3D"><span><svg><use href="#play"/></svg></span>Tour 3D</button>
+        </div>
+      </div>
+      <section id="journey" aria-label="Tour del Sistema solare" hidden>
+        <div id="route-info"><span id="leg-label"></span><span id="journey-range"></span></div>
+        <div class="cinema-copy" aria-live="polite">
+          <div class="eyebrow"><span id="chapter"></span><i></i><span id="tour-type"></span></div>
+          <h2 id="destination"></h2>
+          <p id="insight"></p><span id="sound-caption" hidden></span>
+        </div>
+        <div class="transport">
+          <button id="tour-toggle" class="circle" aria-label="Pausa" aria-keyshortcuts="Space"><svg><use href="#pause"/></svg></button>
+          <div id="chapters"></div>
+          <button id="tour-prev" aria-label="Pianeta precedente"><svg class="reverse"><use href="#arrow"/></svg></button>
+          <button id="tour-next" aria-label="Pianeta successivo"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </section>
+      <nav class="selector" aria-label="Scegli un pianeta">
+        <button id="prev" class="circle" aria-label="Pianeta precedente" aria-keyshortcuts="ArrowLeft"><svg class="reverse"><use href="#arrow"/></svg></button>
+        <div class="track" id="track"></div>
+        <button id="next" class="circle" aria-label="Pianeta successivo" aria-keyshortcuts="ArrowRight"><svg><use href="#arrow"/></svg></button>
+      </nav>
+    </section>
+    <section id="map" class="page subpage" aria-labelledby="map-title" hidden>
+      <div class="section-head">
+        <h1 id="map-title">Mappa orbitale</h1>
+        <p>Seleziona un pianeta per esplorarlo da vicino.</p>
+      </div>
+      <div id="orrery">
+        <svg id="trails" aria-hidden="true"></svg><svg id="paths" aria-hidden="true"></svg>
+        <div id="sun" aria-label="Sole"></div>
+        <div id="objects"></div>
+      </div>
+      <div class="mapbar">
+        <button id="run" class="circle" aria-label="Avvia le orbite"><svg><use href="#play"/></svg></button>
+        <label class="picker">Velocità
+          <select id="speed" aria-label="Velocità delle orbite">
+            <option value="1">1 giorno al secondo</option>
+            <option value="10" selected>10 giorni al secondo</option>
+            <option value="30">30 giorni al secondo</option>
+          </select>
+          <svg><use href="#down"/></svg>
+        </label>
+        <p>Orbite illustrative, dimensioni e distanze fuori scala.</p>
+        <button class="about-open tool" aria-label="Informazioni e crediti"><svg><use href="#info"/></svg></button>
+      </div>
+    </section>
+    <section id="compare" class="page subpage" aria-labelledby="compare-title" hidden>
+      <div class="section-head">
+        <h1 id="compare-title">Confronta i pianeti</h1>
+        <label class="switch"><input type="checkbox" checked id="scale"><span></span>Diametri in scala</label>
+      </div>
+      <div id="pair">
+        <div class="compare-items"></div>
+        <table aria-label="Confronto fra i dati dei due pianeti"><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="facts" aria-labelledby="facts-name">
+    <div class="sheet-content">
+      <button class="circle close" aria-label="Chiudi scheda"><svg><use href="#cross"/></svg></button>
+      <div class="eyebrow" id="facts-type"></div>
+      <h2 id="facts-name"></h2>
+      <dl id="numbers"></dl>
+      <div id="story"></div>
+      <div class="end-row"><a href="#confronta" id="compare-link">Confronta pianeti <svg><use href="#arrow"/></svg></a>
+      <button class="about-open"><svg><use href="#info"/></svg> Il progetto</button></div>
+    </div>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="sheet-content">
+      <button class="circle close" aria-label="Chiudi informazioni"><svg><use href="#cross"/></svg></button>
+      <div class="eyebrow">Il progetto</div>
+      <h2 id="about-title">Orbita</h2>
+      <p>Un atlante interattivo degli otto pianeti del Sistema solare. I modelli 3D ricostruiscono l’illuminazione, la rotazione e le ombre a partire da mappe planetarie.</p>
+      <h3>Come esplorare</h3>
+      <p>Usa le frecce ← e → per cambiare pianeta. Trascina il modello o usa i tasti W, A, S, D per ruotarlo. Fai doppio clic o premi Invio sul modello per tornare alla posizione iniziale.</p>
+      <p>Avvia il Tour 3D per viaggiare tra gli otto pianeti. Premi Spazio per fare una pausa ed Esc per uscire. Il viaggio parte da Mercurio e termina a Nettuno. Le distanze sono compresse e le traiettorie sono illustrative. Il lettore audio indica il fenomeno registrato, lo strumento e la fonte.</p>
+      <h3>Dati e proporzioni</h3>
+      <p>Dati arrotondati da <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener">NASA Science</a> e <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener">Planetary Fact Sheet</a>. La mappa mostra periodi orbitali relativi, con posizioni iniziali illustrative. Lune, rotazioni e traiettorie nel tour sono rappresentazioni artistiche. Nella vista di confronto la scala si riferisce ai diametri medi, esclusi gli anelli.</p>
+      <h3>Crediti</h3>
+      <p class="credits">Mappa lunare da <a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener">NASA’s Scientific Visualization Studio</a>, NASA/GSFC/Arizona State University. Mappe planetarie e anelli di Saturno da <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Mappe di Giove e Saturno da <a href="https://github.com/CelestiaProject/CelestiaContent/tree/master/textures/hires" target="_blank" rel="noopener">Celestia</a>, Askaniy Anpilogov, NASA, JPL-Caltech, SSI, SwRI, MSSS, ASI, INAF, JIRAM e Björn Jónsson (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). Colori, risoluzione e luci adattati per la resa 3D.</p>
+      <p class="credits">Sfondo tratto da <a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noopener">Deep Star Maps 2020</a>, NASA Scientific Visualization Studio, Ernie Wright. Carattere Geist di Vercel. </p>
+      <h3>Registrazioni e dati delle missioni</h3>
+      <p class="credits">Il <a href="https://science.nasa.gov/resource/first-audio-recording-of-sounds-on-mars/" target="_blank" rel="noopener">vento su Marte</a> è una registrazione acustica di SuperCam, a bordo di Perseverance. NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero.</p>
+      <p class="credits">Gli altri estratti rendono udibili segnali radio o onde di plasma. Per Mercurio e Venere ascolti due brillamenti del Sole. Le ultime due tappe usano misure di Voyager 1 ai confini dell’eliosfera. I segnali non provengono da quei quattro pianeti.</p>
+      <p class="credits">Original space audio recordings provided courtesy of NASA and The University of Iowa, <a href="https://space-audio.org/" target="_blank" rel="noopener">Space Audio</a> (<a href="https://space-audio.org/citation.html" target="_blank" rel="noopener">CC BY 4.0</a>). Estratti normalizzati e ricodificati con brevi dissolvenze.</p>
+
+    </div>
+  </dialog>
+</body>
+</html>
