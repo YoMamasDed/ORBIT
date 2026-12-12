@@ -1,5 +1,7 @@
 # ORBIT · Orbita
 
+**[Apri Orbita nel browser](https://yomamasded.github.io/ORBIT/)**
+
 ![WebGL 2](https://img.shields.io/badge/WebGL-2-113458?style=flat-square) ![Web Audio API](https://img.shields.io/badge/Web_Audio-API-714d27?style=flat-square) ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-e6bc73?style=flat-square)
 
 Esplora gli otto pianeti del Sistema solare in 3D. Ruota Saturno per osservare l’ombra degli anelli, confronta i diametri di Terra e Giove o indossa le cuffie per ascoltare il vento registrato su Marte.
@@ -49,7 +51,7 @@ Le tracce solari ed eliosferiche sono associate alle tappe del viaggio e non pro
 
 ## GitHub Pages
 
-In **Settings → Pages → Build and deployment**, seleziona **Deploy from a branch**, scegli `main` e `/ (root)`, quindi salva. Quando la pubblicazione è completata, l’indirizzo predefinito è `https://yomamasded.github.io/ORBIT/`.
+Il sito è pubblicato su [GitHub Pages](https://yomamasded.github.io/ORBIT/) dalla cartella principale del ramo `gh-pages`. Per pubblicare le modifiche a `main`, aggiorna anche `gh-pages` dopo averle verificate in locale.
 
 ## Fonti e crediti
 
